@@ -30,7 +30,7 @@ export default function BotonesDescarga({ codigo, carga, resumen, comentarios, a
 
   return (
     <>
-      <div className="d-flex gap-2 no-imprimir">
+      <div className="d-flex flex-wrap gap-2 no-imprimir">
         <Button variant="success" disabled={!listo || bajando} onClick={excel}>
           {bajando ? "Generando..." : "Descargar Excel"}
         </Button>
