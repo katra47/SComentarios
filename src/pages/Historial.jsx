@@ -23,7 +23,7 @@ export default function Historial() {
 
   return (
     <>
-      <h1 className="h3 mb-3">
+      <h1 className="h3 fw-bold mb-3">
         Historial de cargas{" "}
         {cargas && <Badge bg="dark" pill>{cargas.length}</Badge>}
       </h1>
@@ -34,8 +34,8 @@ export default function Historial() {
         </Alert>
       )}
 
-      <Table hover responsive className="bg-white shadow-sm align-middle">
-        <thead className="table-dark">
+      <Table striped hover responsive className="bg-white shadow-sm align-middle small mb-0">
+        <thead className="table-primary">
           <tr>
             <th>Fecha</th>
             <th>Archivo</th>
