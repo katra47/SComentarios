@@ -18,11 +18,11 @@ export default function Header() {
 
   return (
     <Navbar
-      expand="md"
+      expand="lg"
       sticky="top"
       expanded={expandido}
       onToggle={setExpandido}
-      className="app-header"
+      className="app-header shadow-sm"
       data-bs-theme="dark"
     >
       <Container>
@@ -42,7 +42,7 @@ export default function Header() {
         <Navbar.Toggle aria-controls="menu-principal" className="app-header__toggle" />
 
         <Navbar.Collapse id="menu-principal">
-          <Nav className="ms-auto app-header__nav">
+          <Nav className="ms-auto app-header__nav gap-lg-1">
             {enlaces.map(({ to, label, punto }) => (
               <Nav.Link
                 key={to}
