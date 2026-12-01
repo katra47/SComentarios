@@ -8,9 +8,9 @@ import Region from "./pages/Region";
 
 export default function App() {
   return (
-    <>
+    <div className="min-vh-100 bg-body-tertiary">
       <Header />
-      <Container as="main" className="py-4">
+      <Container as="main" fluid="xl" className="py-4 py-lg-5">
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/brigadas" element={<Brigadas />} />
@@ -19,6 +19,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Container>
-    </>
+    </div>
   );
 }
