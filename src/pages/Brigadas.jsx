@@ -108,11 +108,11 @@ export default function Brigadas() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 className="h3 m-0">
+        <h1 className="h3 fw-bold m-0">
           Administración de brigadas{" "}
           <Badge bg="dark" pill>{brigadas.length}</Badge>
         </h1>
-        <div className="d-flex gap-2">
+        <div className="d-flex flex-wrap gap-2">
           <input
             ref={inputExcel}
             type="file"
@@ -153,8 +153,8 @@ export default function Brigadas() {
         </Col>
       </Row>
 
-      <Table hover responsive className="bg-white shadow-sm align-middle">
-        <thead className="table-dark">
+      <Table striped hover responsive className="bg-white shadow-sm align-middle small mb-0">
+        <thead className="table-primary">
           <tr>
             <th>Unidad operativa</th>
             <th>UT</th>
