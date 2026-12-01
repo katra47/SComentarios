@@ -1,0 +1,321 @@
+import { useEffect, useMemo, useState } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Row, Col, Card, Table, Badge, Button, Form, Modal, Alert, Spinner, ProgressBar,
+} from "react-bootstrap";
+import { suscribirCargas, suscribirResumen } from "../services/cargasService";
+import { suscribirComentarios, guardarComentario } from "../services/comentariosService";
+import { cumplimiento } from "../utils/indicadores";
+import BotonesDescarga from "../components/BotonesDescarga";
+
+const REGIONES_VALIDAS = ["COR", "NORI", "PET"];
+
+function colorCumplimiento(p) {
+  if (p >= 80) return "success";
+  if (p >= 50) return "warning";
+  return "danger";
+}
+
+function leerAutor() {
+  try {
+    return localStorage.getItem("autorComentario") || "";
+  } catch {
+    return "";
+  }
+}
+
+export default function Region() {
+  const { codigo } = useParams();
+  const [params, setParams] = useSearchParams();
+  const [cargas, setCargas] = useState(null);
+  const [resumen, setResumen] = useState(null);
+  const [comentarios, setComentarios] = useState({});
+  const [busqueda, setBusqueda] = useState("");
+  const [edit, setEdit] = useState(null); // { id, unidad, texto, autor }
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState(null);
+
+  const cargaId = params.get("carga") || (cargas && cargas[0] ? cargas[0].id : null);
+
+  const alError = (e) => setError(e.message);
+
+  useEffect(() => suscribirCargas(setCargas, alError), []);
+  useEffect(() => suscribirComentarios(setComentarios, alError), []);
+
+  useEffect(() => {
+    if (!cargaId) {
+      setResumen(null);
+      return undefined;
+    }
+    return suscribirResumen(cargaId, setResumen, alError);
+  }, [cargaId]);
+
+  // Brigadas de la región, agrupadas por supervisor
+  const grupos = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    const mapa = {};
+    const porBrigada = (resumen && resumen.porBrigada) || {};
+
+    Object.entries(porBrigada).forEach(([id, b]) => {
+      if (b.region !== codigo) return;
+      const texto = [b.unidadOperativa, b.utNombre, b.responsable, b.supervisor]
+        .join(" ")
+        .toLowerCase();
+      if (q && !texto.includes(q)) return;
+
+      const sup = b.supervisor || "Sin supervisor";
+      if (!mapa[sup]) {
+        mapa[sup] = {
+          supervisor: sup, brigadas: [],
+          total: 0, resueltas: 0, pendientes: 0, anuladas: 0,
+        };
+      }
+      const g = mapa[sup];
+      g.brigadas.push({ id, ...b });
+      g.total += b.total;
+      g.resueltas += b.resueltas;
+      g.pendientes += b.pendientes;
+      g.anuladas += b.anuladas;
+    });
+
+    const lista = Object.values(mapa);
+    lista.forEach((g) => {
+      g.cumplimiento = cumplimiento(g);
+      g.brigadas.sort((a, b) => a.unidadOperativa.localeCompare(b.unidadOperativa));
+    });
+    return lista.sort((a, b) => a.supervisor.localeCompare(b.supervisor));
+  }, [resumen, codigo, busqueda]);
+
+  if (!REGIONES_VALIDAS.includes(codigo)) {
+    return <Navigate to="/" replace />;
+  }
+
+  const region = resumen && resumen.regiones ? resumen.regiones[codigo] : null;
+  const indicadores = [
+    { titulo: "Resueltas", valor: region ? region.resueltas : 0, color: "success" },
+    { titulo: "Pendientes", valor: region ? region.pendientes : 0, color: "warning" },
+    { titulo: "Anuladas", valor: region ? region.anuladas : 0, color: "danger" },
+    { titulo: "Cumplimiento", valor: `${region ? region.cumplimiento : 0}%`, color: "primary" },
+  ];
+
+  const abrirComentario = (b) => {
+    const actual = comentarios[b.id] || {};
+    setEdit({
+      id: b.id,
+      unidad: b.unidadOperativa,
+      texto: actual.texto || "",
+      autor: actual.autor || leerAutor(),
+    });
+  };
+
+  const guardar = async (e) => {
+    e.preventDefault();
+    setGuardando(true);
+    try {
+      await guardarComentario(edit.id, edit.texto, edit.autor);
+      try {
+        localStorage.setItem("autorComentario", edit.autor);
+      } catch {
+        // sin almacenamiento local: no pasa nada
+      }
+      setEdit(null);
+    } catch (err) {
+      setError(`No se pudo guardar el comentario: ${err.message}`);
+    }
+    setGuardando(false);
+  };
+
+  return (
+    <>
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 className="h3 m-0">
+          Panel región <Badge bg="dark">{codigo}</Badge>
+        </h1>
+        {cargas && cargas.length > 0 && (
+          <><Form.Select
+            style={{ maxWidth: 340 }}
+            value={cargaId || ""}
+            onChange={(e) => setParams({ carga: e.target.value })}
+          >
+            {cargas.map((c) => (
+              <option key={c.id} value={c.id}>
+                {new Date(c.fecha).toLocaleString()} - {c.nombreArchivo}
+              </option>
+            ))}
+          </Form.Select><BotonesDescarga
+              codigo={codigo}
+              carga={cargas ? cargas.find((c) => c.id === cargaId) : null}
+              resumen={resumen}
+              comentarios={comentarios} 
+              alLimpiar={() => setBusqueda("")}
+              /></>
+        )}
+      </div>
+
+      {error && (
+        <Alert variant="danger" dismissible onClose={() => setError(null)}>
+          {error}
+        </Alert>
+      )}
+
+      {cargas === null && (
+        <div className="text-center py-5"><Spinner /></div>
+      )}
+
+      {cargas !== null && cargas.length === 0 && (
+        <Alert variant="info">
+          Aún no hay cargas. Sube un TXT en Inicio para ver este panel.
+        </Alert>
+      )}
+
+      {cargaId && (
+        <>
+          <Row className="g-3 mb-4">
+            {indicadores.map(({ titulo, valor, color }) => (
+              <Col key={titulo} xs={6} lg={3}>
+                <Card className="text-center h-100">
+                  <Card.Body>
+                    <Card.Subtitle className="text-muted mb-2">{titulo}</Card.Subtitle>
+                    <Card.Title className={`display-6 text-${color}`}>{valor}</Card.Title>
+                  </Card.Body>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+
+          <Form.Control
+            className="mb-3"
+            placeholder="Buscar por unidad, responsable o supervisor..."
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+
+          {grupos.length === 0 && (
+            <Alert variant="secondary">
+              No hay brigadas de {codigo} con órdenes en esta carga.
+            </Alert>
+          )}
+
+          {grupos.map((g) => (
+            <Card key={g.supervisor} className="mb-4">
+              <Card.Header className="bg-white">
+                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div>
+                    <strong>{g.supervisor}</strong>{" "}
+                    <small className="text-muted">
+                      {g.brigadas.length} brigadas, {g.total} órdenes
+                    </small>
+                  </div>
+                  <div style={{ minWidth: 180 }}>
+                    <ProgressBar
+                      now={g.cumplimiento}
+                      variant={colorCumplimiento(g.cumplimiento)}
+                      label={`${g.cumplimiento}%`}
+                    />
+                  </div>
+                </div>
+              </Card.Header>
+
+              <Table hover responsive className="mb-0 align-middle">
+                <thead className="table-light">
+                  <tr>
+                    <th>Unidad operativa</th>
+                    <th>Responsable</th>
+                    <th className="text-center">Total</th>
+                    <th className="text-center">Resueltas</th>
+                    <th className="text-center">Pendientes</th>
+                    <th className="text-center">Anuladas</th>
+                    <th className="text-center">Cumpl.</th>
+                    <th style={{ minWidth: 220 }}>Comentario</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.brigadas.map((b) => {
+                    const c = comentarios[b.id];
+                    return (
+                      <tr key={b.id}>
+                        <td>
+                          <div className="fw-semibold">{b.unidadOperativa}</div>
+                          <small className="text-muted">{b.utNombre}</small>
+                        </td>
+                        <td>{b.responsable}</td>
+                        <td className="text-center">{b.total}</td>
+                        <td className="text-center">{b.resueltas}</td>
+                        <td className="text-center">{b.pendientes}</td>
+                        <td className="text-center">{b.anuladas}</td>
+                        <td className="text-center">
+                          <Badge bg={colorCumplimiento(b.cumplimiento)}>
+                            {b.cumplimiento}%
+                          </Badge>
+                        </td>
+                        <td>
+                          {c ? (
+                            <div
+                              role="button"
+                              onClick={() => abrirComentario(b)}
+                              title="Editar comentario"
+                            >
+                              <div className="small">{c.texto}</div>
+                              <small className="text-muted">
+                                {c.autor ? `${c.autor}, ` : ""}
+                                {new Date(c.fecha).toLocaleDateString()}
+                              </small>
+                            </div>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline-secondary"
+                              onClick={() => abrirComentario(b)}
+                            >
+                              Agregar
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </Table>
+            </Card>
+          ))}
+        </>
+      )}
+
+      <Modal show={edit !== null} onHide={() => setEdit(null)} centered>
+        {edit && (
+          <Form onSubmit={guardar}>
+            <Modal.Header closeButton>
+              <Modal.Title className="h5">Comentario: {edit.unidad}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <Form.Group className="mb-3">
+                <Form.Label>Observación</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={4}
+                  autoFocus
+                  value={edit.texto}
+                  onChange={(e) => setEdit({ ...edit, texto: e.target.value })}
+                />
+                <Form.Text muted>Déjalo vacío y guarda para borrar el comentario.</Form.Text>
+              </Form.Group>
+              <Form.Group>
+                <Form.Label>Tu nombre</Form.Label>
+                <Form.Control
+                  value={edit.autor}
+                  onChange={(e) => setEdit({ ...edit, autor: e.target.value })}
+                />
+              </Form.Group>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="light" onClick={() => setEdit(null)}>Cancelar</Button>
+              <Button type="submit" disabled={guardando}>
+                {guardando ? "Guardando..." : "Guardar"}
+              </Button>
+            </Modal.Footer>
+          </Form>
+        )}
+      </Modal>
+    </>
+  );
+}
