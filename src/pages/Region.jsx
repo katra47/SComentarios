@@ -128,7 +128,7 @@ export default function Region() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 className="h3 m-0">
+        <h1 className="h3 fw-bold m-0">
           Panel región <Badge bg="dark">{codigo}</Badge>
         </h1>
         {cargas && cargas.length > 0 && (
@@ -173,10 +173,10 @@ export default function Region() {
           <Row className="g-3 mb-4">
             {indicadores.map(({ titulo, valor, color }) => (
               <Col key={titulo} xs={6} lg={3}>
-                <Card className="text-center h-100">
+                <Card className={`text-center h-100 shadow-sm border-0 border-start border-4 border-${color} rounded-3`}>
                   <Card.Body>
-                    <Card.Subtitle className="text-muted mb-2">{titulo}</Card.Subtitle>
-                    <Card.Title className={`display-6 text-${color}`}>{valor}</Card.Title>
+                    <Card.Subtitle className="text-body-secondary mb-2 fw-semibold">{titulo}</Card.Subtitle>
+                    <Card.Title className={`display-6 fw-bold text-${color} mb-0`}>{valor}</Card.Title>
                   </Card.Body>
                 </Card>
               </Col>
@@ -184,7 +184,7 @@ export default function Region() {
           </Row>
 
           <Form.Control
-            className="mb-3"
+            className="mb-3 shadow-sm"
             placeholder="Buscar por unidad, responsable o supervisor..."
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
@@ -197,8 +197,8 @@ export default function Region() {
           )}
 
           {grupos.map((g) => (
-            <Card key={g.supervisor} className="mb-4">
-              <Card.Header className="bg-white">
+            <Card key={g.supervisor} className="mb-4 shadow-sm border-0 rounded-3 overflow-hidden">
+              <Card.Header className="bg-white py-3">
                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
                   <div>
                     <strong>{g.supervisor}</strong>{" "}
@@ -216,7 +216,7 @@ export default function Region() {
                 </div>
               </Card.Header>
 
-              <Table hover responsive className="mb-0 align-middle">
+              <Table hover striped responsive className="mb-0 align-middle small">
                 <thead className="table-light">
                   <tr>
                     <th>Unidad operativa</th>

@@ -28,7 +28,7 @@ export default function Inicio() {
     <>
       <CargaTxt />
 
-      <h1 className="h4 mb-1">Resumen general</h1>
+      <h1 className="h3 fw-bold mb-1">Resumen general</h1>
       <p className="text-muted">
         {cargas === null ? <Spinner size="sm" /> : ultima
           ? `Última carga: ${ultima.nombreArchivo} (${new Date(ultima.fecha).toLocaleString()})`
@@ -38,10 +38,10 @@ export default function Inicio() {
       <Row className="g-3">
         {indicadores.map(({ titulo, valor, color }) => (
           <Col key={titulo} xs={6} lg={3}>
-            <Card className="text-center h-100">
+            <Card className={`text-center h-100 shadow-sm border-0 border-start border-4 border-${color} rounded-3`}>
               <Card.Body>
-                <Card.Subtitle className="text-muted mb-2">{titulo}</Card.Subtitle>
-                <Card.Title className={`display-6 text-${color}`}>{valor}</Card.Title>
+                <Card.Subtitle className="text-body-secondary mb-2 fw-semibold">{titulo}</Card.Subtitle>
+                <Card.Title className={`display-6 fw-bold text-${color} mb-0`}>{valor}</Card.Title>
               </Card.Body>
             </Card>
           </Col>

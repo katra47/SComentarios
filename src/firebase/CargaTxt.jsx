@@ -59,11 +59,11 @@ export default function CargaTxt({ onGuardada }) {
   const sinCat = datos ? Object.values(datos.resumen.sinCatalogo) : [];
 
   return (
-    <Card className="mb-4">
-      <Card.Body>
+    <Card className="mb-4 border-0 shadow-sm rounded-3">
+      <Card.Body className="p-3 p-lg-4">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
-            <Card.Title className="mb-0">Cargar informe de órdenes</Card.Title>
+            <Card.Title className="mb-0 fw-bold">Cargar informe de órdenes</Card.Title>
             <small className="text-muted">Archivo TXT (Informe_Ordenes)</small>
           </div>
           <div>
@@ -88,7 +88,7 @@ export default function CargaTxt({ onGuardada }) {
               <Badge bg="dark">{datos.info.unicas} órdenes únicas</Badge>
             </p>
 
-            <Table size="sm" bordered responsive className="mb-3 text-center align-middle">
+            <Table size="sm" striped hover bordered responsive className="mb-3 text-center align-middle">
               <thead className="table-light">
                 <tr>
                   <th>Región</th><th>Total</th><th>Resueltas</th>
