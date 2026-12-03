@@ -10,7 +10,7 @@ export default function App() {
   return (
     <div className="min-vh-100 bg-body-tertiary">
       <Header />
-      <Container as="main" fluid="xl" className="py-4 py-lg-5">
+      <Container as="main" fluid className="px-3 px-lg-4 py-4">
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/brigadas" element={<Brigadas />} />

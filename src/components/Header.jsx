@@ -25,7 +25,7 @@ export default function Header() {
       className="app-header shadow-sm"
       data-bs-theme="dark"
     >
-      <Container>
+      <Container fluid className="px-3 px-lg-4">
         <Navbar.Brand
           as={NavLink}
           to="/"
