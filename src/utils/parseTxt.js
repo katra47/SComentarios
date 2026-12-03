@@ -11,6 +11,10 @@ const COLUMNAS = {
   fechadecreacion: "fechaCreacion",
   fechadelegalizacion: "fechaLegalizacion",
   idregion: "regionTxt",
+  localidad: "localidad",
+  primerafechalocalidad: "localidad",
+  horadelegalizacion: "horaLegalizacion",
+  horalegalizacion: "horaLegalizacion",
 };
 
 const ESTADOS = {
@@ -98,6 +102,9 @@ export async function leerTxt(archivo) {
       causal: leer(cols, "causal"),
       fechaCreacion: soloFecha(leer(cols, "fechaCreacion")),
       fechaLegalizacion: soloFecha(leer(cols, "fechaLegalizacion")),
+      fechaHoraLegalizacion: leer(cols, "fechaLegalizacion"),
+      horaLegalizacion: leer(cols, "horaLegalizacion"),
+      localidad: leer(cols, "localidad"),
       regionTxt: leer(cols, "regionTxt"),
     };
 
