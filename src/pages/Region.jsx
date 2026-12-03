@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Row, Col, Card, Table, Badge, Button, Form, Modal, Alert, Spinner, ProgressBar,
 } from "react-bootstrap";
-import { suscribirCargas, suscribirResumen } from "../services/cargasService";
+import { suscribirCargas, suscribirResumen, obtenerOrdenes } from "../services/cargasService";
 import { suscribirComentarios, guardarComentario, borrarComentarios } from "../services/comentariosService";
 import { cumplimiento } from "../utils/indicadores";
 import BotonesDescarga from "../components/BotonesDescarga";
+import DetalleOrdenes from "../components/DetalleOrdenes";
+import { idDesdeUnidad } from "../services/brigadasService";
 
 const REGIONES_VALIDAS = ["COR", "NORI", "PET"];
 
@@ -38,6 +40,36 @@ export default function Region() {
   const [error, setError] = useState(null);
 
   const cargaId = params.get("carga") || (cargas && cargas[0] ? cargas[0].id : null);
+
+  const [abierta, setAbierta] = useState(null);
+  const [detalle, setDetalle] = useState(null);
+  const [intentoDetalle, setIntentoDetalle] = useState(0);
+  const claveCarga = JSON.stringify([codigo, cargaId]);
+  const expandida = abierta?.clave === claveCarga ? abierta.id : null;
+  const detalleActual = detalle?.clave === claveCarga ? detalle : null;
+
+  useEffect(() => {
+    if (!expandida || !cargaId || detalleActual?.datos) return;
+    let vigente = true;
+    obtenerOrdenes(cargaId).then((ordenes) => {
+      if (!vigente) return;
+      const datos = new Map();
+      for (const o of ordenes) {
+        const id = idDesdeUnidad(o.unidad);
+        if (!datos.has(id)) datos.set(id, []);
+        datos.get(id).push(o);
+      }
+      setDetalle({ clave: claveCarga, datos });
+    }).catch((err) => {
+      if (vigente) setDetalle({ clave: claveCarga, error: err.message });
+    });
+    return () => { vigente = false; };
+  }, [claveCarga, cargaId, expandida, intentoDetalle, detalleActual?.datos]);
+
+  const alternarDetalle = (id) => {
+    setAbierta(expandida === id ? null : { clave: claveCarga, id });
+    if (detalleActual?.error) setDetalle(null);
+  };
 
   const alError = (e) => setError(e.message);
 
@@ -263,9 +295,16 @@ export default function Region() {
                   {g.brigadas.map((b) => {
                     const c = comentarios[b.id];
                     return (
-                      <tr key={b.id}>
+                      <Fragment key={b.id}>
+                      <tr
+                        onClick={() => alternarDetalle(b.id)}
+                        style={{ cursor: "pointer" }}
+                        aria-expanded={expandida === b.id}
+                      >
                         <td>
-                          <div className="fw-semibold">{b.unidadOperativa}</div>
+                          <button type="button" className="btn btn-link text-reset text-start text-decoration-none p-0 fw-semibold" aria-expanded={expandida === b.id} onClick={(e) => { e.stopPropagation(); alternarDetalle(b.id); }}>
+                            {expandida === b.id ? "▾" : "▸"} {b.unidadOperativa}
+                          </button>
                           <small className="text-muted">{b.utNombre}</small>
                         </td>
                         <td>{b.responsable}</td>
@@ -278,7 +317,7 @@ export default function Region() {
                             {b.cumplimiento}%
                           </Badge>
                         </td>
-                        <td>
+                        <td onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
                           {c ? (
                             <div
                               role="button"
@@ -302,6 +341,19 @@ export default function Region() {
                           )}
                         </td>
                       </tr>
+                      {expandida === b.id && (
+                        <tr className="no-imprimir">
+                          <td colSpan={8} className="p-0">
+                            <DetalleOrdenes
+                              ordenes={detalleActual?.datos ? (detalleActual.datos.get(b.id) || []) : null}
+                              cargando={!detalleActual}
+                              error={detalleActual?.error}
+                              reintentar={() => { setDetalle(null); setIntentoDetalle((n) => n + 1); }}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })}
                 </tbody>
