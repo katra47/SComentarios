@@ -64,10 +64,10 @@ export default function DetalleOrdenes({ ordenes, cargando, error, reintentar })
         <Col xs={12} xl={6}>
           <h6 className="text-success fw-bold">Órdenes legalizadas ({legalizadas.length})</h6>
           <Table responsive bordered size="sm" className="small mb-0">
-            <thead className="table-success"><tr><th>No Orden</th><th>Tipo de trabajo</th><th>Hora de Legalización</th><th>Localidad</th></tr></thead>
+            <thead className="table-success"><tr><th>No Orden</th><th>Tipo de trabajo</th><th>Hora de Legalización</th><th>Localidad</th><th>Causal</th></tr></thead>
             <tbody>
-              {legalizadas.map((o) => <tr key={o.numero}><td>{o.numero}</td><td>{o.tipo || "—"}</td><td>{o.hora.texto}</td><td>{o.localidad || "—"}</td></tr>)}
-              {!legalizadas.length && <tr><td colSpan={4} className="text-muted text-center">Sin órdenes legalizadas</td></tr>}
+              {legalizadas.map((o) => <tr key={o.numero}><td>{o.numero}</td><td>{o.tipo || "—"}</td><td>{o.hora.texto}</td><td>{o.localidad || "—"}</td><td>{o.causal || "—"}</td></tr>)}
+              {!legalizadas.length && <tr><td colSpan={5} className="text-muted text-center">Sin órdenes legalizadas</td></tr>}
             </tbody>
           </Table>
         </Col>
