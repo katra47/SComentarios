@@ -1,4 +1,5 @@
 import { Table, Row, Col, Alert, Spinner } from "react-bootstrap";
+import "./DetalleOrdenes.css";
 
 const DIA = 86400000;
 
@@ -18,9 +19,17 @@ function fechaCalendario(valor) {
   return fecha.getTime();
 }
 
+const ACTIVIDADES_RECONEXION = new Set([
+  "rec bornera brigada b",
+  "rec en poste brigada b",
+  "rec retiro acom conc brig b",
+  "reconexion ap consumos fijos",
+  "reconexion preco",
+]);
+
 function diasGestion(orden) {
   const tipo = String(orden.tipo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (!/\breconexion(?:es)?\b/.test(tipo)) return "";
+  if (!ACTIVIDADES_RECONEXION.has(tipo.replace(/[^a-z0-9]+/g, " ").trim())) return "";
   const creacion = fechaCalendario(orden.fechaCreacion);
   if (creacion === null) return "Sin fecha";
   const hoy = new Intl.DateTimeFormat("en-CA", {
@@ -56,27 +65,27 @@ export default function DetalleOrdenes({ ordenes, cargando, error, reintentar })
     .sort((a, b) => b.hora.segundos - a.hora.segundos);
   const pendientes = ordenes.filter((o) => o.estado === "pendiente");
   return (
-    <div className="p-3 bg-white">
+    <div className="detalle-ordenes p-2 p-md-3 bg-white">
       {ordenes.some((o) => !Object.hasOwn(o, "localidad") || (o.estado === "resuelta" && !Object.hasOwn(o, "fechaHoraLegalizacion"))) && (
         <Alert variant="info" className="py-2 small">Esta carga antigua puede no incluir localidad u hora de legalización. Vuelve a importar el TXT original para recuperar esos campos.</Alert>
       )}
       <Row className="g-3">
-        <Col xs={12} xl={6}>
+        <Col xs={12} xxl={6}>
           <h6 className="text-success fw-bold">Órdenes legalizadas ({legalizadas.length})</h6>
-          <Table responsive bordered size="sm" className="small mb-0">
+          <Table responsive bordered size="sm" className="small mb-0 detalle-ordenes-tabla">
             <thead className="table-success"><tr><th>No Orden</th><th>Tipo de trabajo</th><th>Hora de Legalización</th><th>Localidad</th><th>Causal</th></tr></thead>
             <tbody>
-              {legalizadas.map((o) => <tr key={o.numero}><td>{o.numero}</td><td>{o.tipo || "—"}</td><td>{o.hora.texto}</td><td>{o.localidad || "—"}</td><td>{o.causal || "—"}</td></tr>)}
+              {legalizadas.map((o) => <tr key={o.numero}><td data-label="No Orden">{o.numero}</td><td data-label="Tipo de trabajo">{o.tipo || "—"}</td><td data-label="Hora de legalización">{o.hora.texto}</td><td data-label="Localidad">{o.localidad || "—"}</td><td data-label="Causal">{o.causal || "—"}</td></tr>)}
               {!legalizadas.length && <tr><td colSpan={5} className="text-muted text-center">Sin órdenes legalizadas</td></tr>}
             </tbody>
           </Table>
         </Col>
-        <Col xs={12} xl={6}>
+        <Col xs={12} xxl={6}>
           <h6 className="text-warning-emphasis fw-bold">Órdenes pendientes de legalizar ({pendientes.length})</h6>
-          <Table responsive bordered size="sm" className="small mb-0">
+          <Table responsive bordered size="sm" className="small mb-0 detalle-ordenes-tabla">
             <thead className="table-warning"><tr><th>No Orden</th><th>Tipo de trabajo</th><th>Días gestión</th><th>Localidad</th><th>Estado</th></tr></thead>
             <tbody>
-              {pendientes.map((o) => <tr key={o.numero}><td>{o.numero}</td><td>{o.tipo || "—"}</td><td>{diasGestion(o)}</td><td>{o.localidad || "—"}</td><td>{o.estadoOriginal || "—"}</td></tr>)}
+              {pendientes.map((o) => <tr key={o.numero}><td data-label="No Orden">{o.numero}</td><td data-label="Tipo de trabajo">{o.tipo || "—"}</td><td data-label="Días gestión">{diasGestion(o)}</td><td data-label="Localidad">{o.localidad || "—"}</td><td data-label="Estado">{o.estadoOriginal || "—"}</td></tr>)}
               {!pendientes.length && <tr><td colSpan={5} className="text-muted text-center">Sin órdenes pendientes</td></tr>}
             </tbody>
           </Table>

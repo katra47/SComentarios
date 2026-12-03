@@ -8,6 +8,7 @@ import { suscribirComentarios, guardarComentario, borrarComentarios } from "../s
 import { cumplimiento } from "../utils/indicadores";
 import BotonesDescarga from "../components/BotonesDescarga";
 import DetalleOrdenes from "../components/DetalleOrdenes";
+import "./Region.css";
 import { idDesdeUnidad } from "../services/brigadasService";
 
 const REGIONES_VALIDAS = ["COR", "NORI", "PET"];
@@ -278,7 +279,7 @@ export default function Region() {
                 </div>
               </Card.Header>
 
-              <Table hover striped responsive className="mb-0 align-middle small">
+              <Table hover striped responsive className="mb-0 align-middle small region-brigadas-tabla">
                 <thead className="table-light">
                   <tr>
                     <th>Unidad operativa</th>
@@ -301,23 +302,23 @@ export default function Region() {
                         style={{ cursor: "pointer" }}
                         aria-expanded={expandida === b.id}
                       >
-                        <td>
+                        <td data-label="Unidad operativa">
                           <button type="button" className="btn btn-link text-reset text-start text-decoration-none p-0 fw-semibold" aria-expanded={expandida === b.id} onClick={(e) => { e.stopPropagation(); alternarDetalle(b.id); }}>
                             {expandida === b.id ? "▾" : "▸"} {b.unidadOperativa}
                           </button>
                           <small className="text-muted">{b.utNombre}</small>
                         </td>
-                        <td>{b.responsable}</td>
-                        <td className="text-center">{b.total}</td>
-                        <td className="text-center">{b.anuladas}</td>
-                        <td className="text-center">{b.pendientes}</td>
-                        <td className="text-center">{b.resueltas}</td>
-                        <td className="text-center">
+                        <td data-label="Responsable">{b.responsable}</td>
+                        <td data-label="Total" className="text-center">{b.total}</td>
+                        <td data-label="Anuladas" className="text-center">{b.anuladas}</td>
+                        <td data-label="Pendientes" className="text-center">{b.pendientes}</td>
+                        <td data-label="Resueltas" className="text-center">{b.resueltas}</td>
+                        <td data-label="Cumplimiento" className="text-center">
                           <Badge bg={colorCumplimiento(b.cumplimiento)}>
                             {b.cumplimiento}%
                           </Badge>
                         </td>
-                        <td onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
+                        <td data-label="Comentario" onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
                           {c ? (
                             <div
                               role="button"
@@ -342,7 +343,7 @@ export default function Region() {
                         </td>
                       </tr>
                       {expandida === b.id && (
-                        <tr className="no-imprimir">
+                        <tr className="no-imprimir region-detalle-fila">
                           <td colSpan={8} className="p-0">
                             <DetalleOrdenes
                               ordenes={detalleActual?.datos ? (detalleActual.datos.get(b.id) || []) : null}

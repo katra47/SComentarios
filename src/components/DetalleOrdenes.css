@@ -1,0 +1,13 @@
+.detalle-ordenes { min-width: 0; }
+.detalle-ordenes .row > * { min-width: 0; }
+.detalle-ordenes-tabla { width: 100%; table-layout: auto; }
+.detalle-ordenes-tabla th, .detalle-ordenes-tabla td { white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+@media screen and (max-width: 767.98px) {
+  .detalle-ordenes .table-responsive { overflow: visible; }
+  .detalle-ordenes-tabla, .detalle-ordenes-tabla tbody, .detalle-ordenes-tabla tr { display: block; width: 100%; }
+  .detalle-ordenes-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .detalle-ordenes-tabla tr { border: 1px solid #dee2e6; margin-bottom: .5rem; border-radius: .375rem; overflow: hidden; }
+  .detalle-ordenes-tabla td { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: .5rem; text-align: left; border: 0; border-bottom: 1px solid #eee; padding: .4rem .5rem; }
+  .detalle-ordenes-tabla td[data-label]::before { content: attr(data-label); font-weight: 600; }
+  .detalle-ordenes-tabla td[colspan] { display: block; }
+}

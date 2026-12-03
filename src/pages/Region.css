@@ -1,0 +1,9 @@
+@media screen and (max-width: 767.98px) {
+  .region-brigadas-tabla, .region-brigadas-tabla > tbody, .region-brigadas-tabla > tbody > tr { display: block; width: 100%; }
+  .region-brigadas-tabla > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .region-brigadas-tabla > tbody > tr { border-bottom: 1px solid #dee2e6; padding: .4rem; }
+  .region-brigadas-tabla > tbody > tr > td[data-label] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: .5rem; align-items: center; text-align: left !important; overflow-wrap: anywhere; border: 0; }
+  .region-brigadas-tabla > tbody > tr > td[data-label]::before { content: attr(data-label); font-weight: 600; }
+  .region-brigadas-tabla > tbody > .region-detalle-fila > td { display: block; width: 100%; }
+  .region-brigadas-tabla > tbody > tr > td[data-label] > .badge { justify-self: start; }
+}
