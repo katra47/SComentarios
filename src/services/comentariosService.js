@@ -1,4 +1,4 @@
-import { ref, onValue, set, remove } from "firebase/database";
+import { ref, onValue, set, remove, update } from "firebase/database";
 import { db } from "../firebase/config";
 
 export function suscribirComentarios(onDatos, onError) {
@@ -21,4 +21,9 @@ export async function guardarComentario(brigadaId, texto, autor) {
     autor: autor.trim(),
     fecha: new Date().toISOString(),
   });
+}
+
+export async function borrarComentarios(brigadaIds) {
+  const cambios = Object.fromEntries(brigadaIds.map((id) => [id, null]));
+  if (brigadaIds.length) await update(ref(db, "comentarios"), cambios);
 }
