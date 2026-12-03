@@ -4,7 +4,7 @@ import {
   Row, Col, Card, Table, Badge, Button, Form, Modal, Alert, Spinner, ProgressBar,
 } from "react-bootstrap";
 import { suscribirCargas, suscribirResumen } from "../services/cargasService";
-import { suscribirComentarios, guardarComentario } from "../services/comentariosService";
+import { suscribirComentarios, guardarComentario, borrarComentarios } from "../services/comentariosService";
 import { cumplimiento } from "../utils/indicadores";
 import BotonesDescarga from "../components/BotonesDescarga";
 
@@ -33,6 +33,8 @@ export default function Region() {
   const [busqueda, setBusqueda] = useState("");
   const [edit, setEdit] = useState(null); // { id, unidad, texto, autor }
   const [guardando, setGuardando] = useState(false);
+  const [borrando, setBorrando] = useState(false);
+  const [confirmarBorrado, setConfirmarBorrado] = useState(null);
   const [error, setError] = useState(null);
 
   const cargaId = params.get("carga") || (cargas && cargas[0] ? cargas[0].id : null);
@@ -98,6 +100,25 @@ export default function Region() {
     { titulo: "Cumplimiento", valor: `${region ? region.cumplimiento : 0}%`, color: "primary" },
   ];
 
+  const idsComentarios = Object.entries(resumen?.porBrigada || {})
+    .filter(([id, b]) => b.region === codigo && comentarios[id])
+    .map(([id]) => id);
+
+  const borrar = async () => {
+    if (!confirmarBorrado || borrando) return;
+    setBorrando(true);
+    setError(null);
+    try {
+      await borrarComentarios(confirmarBorrado.ids);
+      setConfirmarBorrado(null);
+    } catch (err) {
+      setConfirmarBorrado(null);
+      setError(`No se pudieron borrar los comentarios: ${err.message}`);
+    } finally {
+      setBorrando(false);
+    }
+  };
+
   const abrirComentario = (b) => {
     const actual = comentarios[b.id] || {};
     setEdit({
@@ -142,7 +163,16 @@ export default function Region() {
                 {new Date(c.fecha).toLocaleString()} - {c.nombreArchivo}
               </option>
             ))}
-          </Form.Select><BotonesDescarga
+          </Form.Select>
+          <Button
+            variant="outline-danger"
+            className="no-imprimir"
+            disabled={!resumen || idsComentarios.length === 0 || borrando || guardando}
+            onClick={() => setConfirmarBorrado({ codigo, ids: idsComentarios })}
+          >
+            Borrar comentarios
+          </Button>
+          <BotonesDescarga
               codigo={codigo}
               carga={cargas ? cargas.find((c) => c.id === cargaId) : null}
               resumen={resumen}
@@ -222,9 +252,9 @@ export default function Region() {
                     <th>Unidad operativa</th>
                     <th>Responsable</th>
                     <th className="text-center">Total</th>
-                    <th className="text-center">Resueltas</th>
-                    <th className="text-center">Pendientes</th>
                     <th className="text-center">Anuladas</th>
+                    <th className="text-center">Pendientes</th>
+                    <th className="text-center">Resueltas</th>
                     <th className="text-center">Cumpl.</th>
                     <th style={{ minWidth: 220 }}>Comentario</th>
                   </tr>
@@ -240,9 +270,9 @@ export default function Region() {
                         </td>
                         <td>{b.responsable}</td>
                         <td className="text-center">{b.total}</td>
-                        <td className="text-center">{b.resueltas}</td>
-                        <td className="text-center">{b.pendientes}</td>
                         <td className="text-center">{b.anuladas}</td>
+                        <td className="text-center">{b.pendientes}</td>
+                        <td className="text-center">{b.resueltas}</td>
                         <td className="text-center">
                           <Badge bg={colorCumplimiento(b.cumplimiento)}>
                             {b.cumplimiento}%
@@ -280,6 +310,33 @@ export default function Region() {
           ))}
         </>
       )}
+
+      <Modal
+        show={confirmarBorrado !== null}
+        onHide={() => !borrando && setConfirmarBorrado(null)}
+        backdrop={borrando ? "static" : true}
+        keyboard={!borrando}
+        centered
+      >
+        <Modal.Header closeButton={!borrando}>
+          <Modal.Title className="h5">Borrar comentarios</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Se eliminarán {confirmarBorrado?.ids.length} comentarios de las brigadas
+          de la región {confirmarBorrado?.codigo} incluidas en la carga seleccionada,
+          aunque estén ocultas por la búsqueda. Los comentarios se comparten entre
+          cargas, por lo que también desaparecerán de otros informes de esas brigadas.
+          Esta acción no se puede deshacer.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="light" disabled={borrando} onClick={() => setConfirmarBorrado(null)}>
+            Cancelar
+          </Button>
+          <Button variant="danger" disabled={borrando} onClick={borrar}>
+            {borrando ? "Borrando..." : "Sí, borrar comentarios"}
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <Modal show={edit !== null} onHide={() => setEdit(null)} centered>
         {edit && (
