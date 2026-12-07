@@ -48,7 +48,7 @@ export default function Reconexiones() {
       const b = brigadas[idDesdeUnidad(o.unidad)];
       if (!b || b.region !== codigo || o.estado !== "pendiente" || !esReconexion(o)) return [];
       if (["cerrada", "cerrado", "anulada", "anulado", "cancelada", "cancelado"].includes(normalizar(o.estadoOriginal))) return [];
-      return [{ ...o, supervisor: b.supervisor || "Sin supervisor", unidad: b.unidadOperativa || o.unidad, dias: diasGestion(o, ahora) }];
+      return [{ ...o, supervisor: b.supervisor || "Sin supervisor", responsable: b.responsable || "", brigadaId: idDesdeUnidad(o.unidad), unidad: b.unidadOperativa || o.unidad, dias: diasGestion(o, ahora) }];
     }).sort(ordenar);
   }, [datos, resumen, clave, codigo, ahora]);
 
@@ -56,11 +56,17 @@ export default function Reconexiones() {
     const q = normalizar(busqueda);
     const mapa = new Map();
     for (const o of lista) {
-      if (q && !normalizar([o.numero, o.unidad, o.localidad, o.supervisor, o.estadoOriginal].join(" ")).includes(q)) continue;
-      if (!mapa.has(o.supervisor)) mapa.set(o.supervisor, []);
-      mapa.get(o.supervisor).push(o);
+      if (q && !normalizar([o.numero, o.unidad, o.localidad, o.supervisor, o.responsable, o.tipo, o.estadoOriginal].join(" ")).includes(q)) continue;
+      if (!mapa.has(o.supervisor)) mapa.set(o.supervisor, new Map());
+      const brigadas = mapa.get(o.supervisor);
+      if (!brigadas.has(o.brigadaId)) brigadas.set(o.brigadaId, { id: o.brigadaId, unidad: o.unidad, responsable: o.responsable, ordenes: [] });
+      brigadas.get(o.brigadaId).ordenes.push(o);
     }
-    return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es"));
+    return [...mapa.entries()].sort(([a], [b]) => a.localeCompare(b, "es")).map(([supervisor, brigadas]) => [supervisor, [...brigadas.values()].sort((a, b) => {
+      const maxA = typeof a.ordenes[0].dias === "number" ? a.ordenes[0].dias : -Infinity;
+      const maxB = typeof b.ordenes[0].dias === "number" ? b.ordenes[0].dias : -Infinity;
+      return (maxB > maxA ? 1 : maxB < maxA ? -1 : 0) || a.unidad.localeCompare(b.unidad, "es");
+    })]);
   }, [lista, busqueda]);
 
   if (!["COR", "NORI", "PET"].includes(codigo)) return <Navigate to="/" replace />;
@@ -71,7 +77,7 @@ export default function Reconexiones() {
   const indicadores = [
     ["Total pendientes", lista.length, "warning"],
     ["Mayor antigüedad", diasValidos.length ? Math.max(...diasValidos.map(o => o.dias)) + " días" : "—", "danger"],
-    ["Supervisores", new Set(lista.map(o => o.supervisor)).size, "primary"],
+    ["Brigadas", new Set(lista.map(o => o.brigadaId)).size, "primary"],
   ];
   return (
     <section className="reconexiones-panel">
@@ -89,20 +95,29 @@ export default function Reconexiones() {
               </Card>
             </Col>)}
           </Row>
-          <Form.Control className="mb-3" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar orden, localidad, unidad o supervisor..." aria-label="Buscar reconexiones" />
+          <Form.Control className="mb-3" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar orden, brigada, localidad, tipo de trabajo o supervisor..." aria-label="Buscar reconexiones" />
           {!grupos.length && <Alert variant="info">{lista.length ? "No hay resultados para la búsqueda." : "No hay reconexiones pendientes en esta región."}</Alert>}
-          {grupos.map(([supervisor, ordenes]) => <Card key={supervisor} className="mb-3 shadow-sm border-0">
-            <Card.Header className="bg-white"><strong>{supervisor}</strong> <small className="text-muted">{ordenes.length} reconexiones</small></Card.Header>
+          {grupos.map(([supervisor, brigadas]) => <Card key={supervisor} className="mb-3 shadow-sm border-0">
+            <Card.Header className="bg-white"><strong>Supervisor: {supervisor}</strong> <small className="text-muted">{brigadas.reduce((n, b) => n + b.ordenes.length, 0)} reconexiones · {brigadas.length} brigadas</small></Card.Header>
+            <Card.Body className="p-2 p-md-3">
+            {brigadas.map(b => <Card key={b.id} className="mb-3">
+              <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div><strong>{b.unidad}</strong><div className="small text-muted">{b.responsable || "Sin responsable"}</div></div>
+                <small className="text-muted">{b.ordenes.length} órdenes</small>
+              </Card.Header>
             <Table responsive hover striped className="mb-0 align-middle reconexiones-tabla">
-              <thead className="table-light"><tr><th>No. Orden</th><th>Unidad op.</th><th>Localidad</th><th>Días gestión</th><th>Estado</th></tr></thead>
-              <tbody>{ordenes.map(o => <tr key={o.numero}>
+              <thead className="table-light"><tr><th>No. Orden</th><th>Unidad op.</th><th>Tipo de trabajo</th><th>Localidad</th><th>Días gestión</th><th>Estado</th></tr></thead>
+              <tbody>{b.ordenes.map(o => <tr key={o.numero}>
                 <td data-label="No. Orden">{o.numero}</td>
                 <td data-label="Unidad op.">{o.unidad}</td>
+                <td data-label="Tipo de trabajo">{o.tipo || "—"}</td>
                 <td data-label="Localidad">{o.localidad || "—"}</td>
                 <td data-label="Días gestión"><Badge bg={typeof o.dias !== "number" || o.dias < 0 ? "secondary" : o.dias >= 4 ? "danger" : o.dias >= 2 ? "warning" : "success"} text={typeof o.dias === "number" && o.dias >= 2 && o.dias < 4 ? "dark" : undefined}>{o.dias}</Badge></td>
                 <td data-label="Estado">{o.estadoOriginal || "—"}</td>
               </tr>)}</tbody>
             </Table>
+            </Card>)}
+            </Card.Body>
           </Card>)}
         </>}
     </section>
