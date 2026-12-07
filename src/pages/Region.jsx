@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Row, Col, Card, Table, Badge, Button, Form, Modal, Alert, Spinner, ProgressBar,
 } from "react-bootstrap";
@@ -182,11 +182,24 @@ export default function Region() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div className="d-flex flex-wrap align-items-center gap-2">
         <h1 className="h3 fw-bold m-0">
           Panel región <Badge bg="dark">{codigo}</Badge>
         </h1>
+        {cargas?.length > 0 && (
+          <Button
+            variant="outline-danger"
+            className="no-imprimir"
+            disabled={!resumen || idsComentarios.length === 0 || borrando || guardando}
+            onClick={() => setConfirmarBorrado({ codigo, ids: idsComentarios })}
+          >
+            Borrar comentarios
+          </Button>
+        )}
+        </div>
         {cargas && cargas.length > 0 && (
-          <><Form.Select
+          <div className="d-flex flex-wrap align-items-center gap-2">
+          <Form.Select
             style={{ maxWidth: 340 }}
             value={cargaId || ""}
             onChange={(e) => setParams({ carga: e.target.value })}
@@ -197,21 +210,14 @@ export default function Region() {
               </option>
             ))}
           </Form.Select>
-          <Button
-            variant="outline-danger"
-            className="no-imprimir"
-            disabled={!resumen || idsComentarios.length === 0 || borrando || guardando}
-            onClick={() => setConfirmarBorrado({ codigo, ids: idsComentarios })}
-          >
-            Borrar comentarios
-          </Button>
+          {cargaId && <Button as={Link} to={`/region/${codigo}/reconexiones?${new URLSearchParams({ carga: cargaId })}`} variant="primary" className="no-imprimir">Ver reconexiones</Button>}
           <BotonesDescarga
               codigo={codigo}
               carga={cargas ? cargas.find((c) => c.id === cargaId) : null}
               resumen={resumen}
               comentarios={comentarios} 
               alLimpiar={() => setBusqueda("")}
-              /></>
+              /></div>
         )}
       </div>
 
