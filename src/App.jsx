@@ -5,6 +5,7 @@ import Inicio from "./pages/Inicio";
 import Brigadas from "./pages/Brigadas";
 import Historial from "./pages/Historial";
 import Region from "./pages/Region";
+import Reconexiones from "./pages/Reconexiones";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/brigadas" element={<Brigadas />} />
           <Route path="/region/:codigo" element={<Region />} />
+          <Route path="/region/:codigo/reconexiones" element={<Reconexiones />} />
           <Route path="/historial" element={<Historial />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
