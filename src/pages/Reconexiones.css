@@ -1,0 +1,9 @@
+.reconexiones-panel .reconexiones-tabla td { overflow-wrap: anywhere; }
+@media screen and (max-width: 767.98px) {
+  .reconexiones-panel .reconexiones-tabla, .reconexiones-panel tbody, .reconexiones-panel tbody tr { display: block; width: 100%; }
+  .reconexiones-panel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reconexiones-panel tbody tr { border-bottom: 1px solid #dee2e6; padding: .4rem; }
+  .reconexiones-panel tbody td { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: .5rem; align-items: center; border: 0; }
+  .reconexiones-panel tbody td::before { content: attr(data-label); font-weight: 600; }
+  .reconexiones-panel tbody td > .badge { justify-self: start; }
+}
