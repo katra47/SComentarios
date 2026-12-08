@@ -7,3 +7,22 @@
   .reconexiones-panel tbody td::before { content: attr(data-label); font-weight: 600; }
   .reconexiones-panel tbody td > .badge { justify-self: start; }
 }
+
+.reconexiones-panel .reconexiones-supervisor { background: #174579; color: #fff; }
+.reconexiones-panel .reconexiones-supervisor small { color: #dbeafe; }
+.reconexiones-panel .reconexiones-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: .65rem .9rem;
+  border-radius: inherit;
+}
+.reconexiones-panel .reconexiones-toggle:hover { background: rgba(127,127,127,.12); }
+.reconexiones-panel .reconexiones-toggle:focus-visible { outline: 2px solid #0d6efd; outline-offset: -2px; }
+.reconexiones-panel .reconexiones-dias { flex: 1 1 35%; justify-content: center; }
+.reconexiones-panel .reconexiones-dia-naranja { background-color: #fd7e14 !important; color: #212529; }
+@media screen and (max-width: 767.98px) {
+  .reconexiones-panel .reconexiones-dias { flex-basis: 100%; justify-content: flex-start; }
+}

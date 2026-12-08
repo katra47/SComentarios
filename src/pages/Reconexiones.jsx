@@ -10,6 +10,11 @@ const ordenar = (a, b) => (typeof b.dias === "number" ? b.dias : -Infinity) > (t
   (typeof b.dias === "number" ? b.dias : -Infinity) < (typeof a.dias === "number" ? a.dias : -Infinity) ? -1 : String(a.numero).localeCompare(String(b.numero));
 const normalizar = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
+function DiasBadge({ dias }) {
+  const color = typeof dias !== "number" || dias < 0 ? "secondary" : dias >= 4 ? "danger" : dias === 3 ? "orange" : dias === 2 ? "warning" : "success";
+  return <Badge bg={color === "orange" ? "warning" : color} className={color === "orange" ? "reconexiones-dia-naranja" : undefined} text={color === "warning" ? "dark" : undefined}>{dias}</Badge>;
+}
+
 export default function Reconexiones() {
   const { codigo } = useParams();
   const [params] = useSearchParams();
@@ -18,9 +23,15 @@ export default function Reconexiones() {
   const [resumen, setResumen] = useState(null);
   const [error, setError] = useState(null);
   const [busqueda, setBusqueda] = useState("");
+  const [ocultos, setOcultos] = useState({});
   const [intento, setIntento] = useState(0);
   const [ahora, setAhora] = useState(() => new Date());
   const clave = JSON.stringify([cargaId, intento]);
+  const estaOculto = (...partes) => !!ocultos[JSON.stringify([codigo, cargaId, ...partes])];
+  const alternar = (...partes) => {
+    const id = JSON.stringify([codigo, cargaId, ...partes]);
+    setOcultos(prev => ({ ...prev, [id]: !prev[id] }));
+  };
   const volver = `/region/${codigo}${cargaId ? "?" + new URLSearchParams({ carga: cargaId }) : ""}`;
 
   useEffect(() => {
@@ -98,26 +109,38 @@ export default function Reconexiones() {
           <Form.Control className="mb-3" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar orden, brigada, localidad, tipo de trabajo o supervisor..." aria-label="Buscar reconexiones" />
           {!grupos.length && <Alert variant="info">{lista.length ? "No hay resultados para la búsqueda." : "No hay reconexiones pendientes en esta región."}</Alert>}
           {grupos.map(([supervisor, brigadas]) => <Card key={supervisor} className="mb-3 shadow-sm border-0">
-            <Card.Header className="bg-white"><strong>Supervisor: {supervisor}</strong> <small className="text-muted">{brigadas.reduce((n, b) => n + b.ordenes.length, 0)} reconexiones · {brigadas.length} brigadas</small></Card.Header>
-            <Card.Body className="p-2 p-md-3">
+            <Card.Header className="p-0 reconexiones-supervisor">
+              <button type="button" className="reconexiones-toggle d-flex flex-wrap align-items-center gap-2" aria-expanded={!estaOculto("supervisor", supervisor)} onClick={() => alternar("supervisor", supervisor)}>
+                <span aria-hidden="true">{estaOculto("supervisor", supervisor) ? "▸" : "▾"}</span>
+                <strong>Supervisor: {supervisor}</strong>
+                <small>{brigadas.reduce((n, b) => n + b.ordenes.length, 0)} reconexiones · {brigadas.length} brigadas</small>
+              </button>
+            </Card.Header>
+            {!estaOculto("supervisor", supervisor) && <Card.Body className="p-2 p-md-3">
             {brigadas.map(b => <Card key={b.id} className="mb-3">
-              <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div><strong>{b.unidad}</strong><div className="small text-muted">{b.responsable || "Sin responsable"}</div></div>
-                <small className="text-muted">{b.ordenes.length} órdenes</small>
+              <Card.Header className="p-0">
+                <button type="button" className="reconexiones-toggle reconexiones-brigada d-flex flex-wrap align-items-center gap-2" aria-expanded={!estaOculto("brigada", supervisor, b.id)} onClick={() => alternar("brigada", supervisor, b.id)}>
+                  <span aria-hidden="true">{estaOculto("brigada", supervisor, b.id) ? "▸" : "▾"}</span>
+                  <span className="text-start flex-grow-1"><strong>{b.unidad}</strong><span className="d-block small text-muted">{b.responsable || "Sin responsable"}</span></span>
+                  <span className="reconexiones-dias d-flex flex-wrap gap-1" aria-label="Días de gestión de las órdenes">
+                    {b.ordenes.map((o, i) => <span key={i} title={`Orden ${o.numero}: ${o.dias}`}><DiasBadge dias={o.dias} /></span>)}
+                  </span>
+                  <small className="text-muted ms-auto">{b.ordenes.length} órdenes</small>
+                </button>
               </Card.Header>
-            <Table responsive hover striped className="mb-0 align-middle reconexiones-tabla">
+            {!estaOculto("brigada", supervisor, b.id) && <Table responsive hover striped className="mb-0 align-middle reconexiones-tabla">
               <thead className="table-light"><tr><th>No. Orden</th><th>Unidad op.</th><th>Tipo de trabajo</th><th>Localidad</th><th>Días gestión</th><th>Estado</th></tr></thead>
               <tbody>{b.ordenes.map(o => <tr key={o.numero}>
                 <td data-label="No. Orden">{o.numero}</td>
                 <td data-label="Unidad op.">{o.unidad}</td>
                 <td data-label="Tipo de trabajo">{o.tipo || "—"}</td>
                 <td data-label="Localidad">{o.localidad || "—"}</td>
-                <td data-label="Días gestión"><Badge bg={typeof o.dias !== "number" || o.dias < 0 ? "secondary" : o.dias >= 4 ? "danger" : o.dias >= 2 ? "warning" : "success"} text={typeof o.dias === "number" && o.dias >= 2 && o.dias < 4 ? "dark" : undefined}>{o.dias}</Badge></td>
+                <td data-label="Días gestión"><DiasBadge dias={o.dias} /></td>
                 <td data-label="Estado">{o.estadoOriginal || "—"}</td>
               </tr>)}</tbody>
-            </Table>
+            </Table>}
             </Card>)}
-            </Card.Body>
+            </Card.Body>}
           </Card>)}
         </>}
     </section>
