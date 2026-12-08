@@ -27,10 +27,10 @@ export default function Reconexiones() {
   const [intento, setIntento] = useState(0);
   const [ahora, setAhora] = useState(() => new Date());
   const clave = JSON.stringify([cargaId, intento]);
-  const estaOculto = (...partes) => !!ocultos[JSON.stringify([codigo, cargaId, ...partes])];
+  const estaOculto = (...partes) => ocultos[JSON.stringify([codigo, cargaId, ...partes])] ?? true;
   const alternar = (...partes) => {
     const id = JSON.stringify([codigo, cargaId, ...partes]);
-    setOcultos(prev => ({ ...prev, [id]: !prev[id] }));
+    setOcultos(prev => ({ ...prev, [id]: !(prev[id] ?? true) }));
   };
   const volver = `/region/${codigo}${cargaId ? "?" + new URLSearchParams({ carga: cargaId }) : ""}`;
 
