@@ -48,7 +48,7 @@ export default function CargaTxt({ onGuardada }) {
         resumen: datos.resumen,
       });
       setDatos(null);
-      setMensaje({ tipo: "success", texto: "Carga guardada correctamente." });
+      setMensaje({ tipo: "success", texto: "Informe del día guardado o actualizado correctamente." });
       onGuardada?.(id);
     } catch (err) {
       setMensaje({ tipo: "danger", texto: `No se pudo guardar: ${err.message}` });

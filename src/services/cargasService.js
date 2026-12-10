@@ -1,14 +1,36 @@
-import { ref, push, update, onValue, get } from "firebase/database";
+import { ref, update, onValue, get } from "firebase/database";
 import { db } from "../firebase/config";
 
+// La fecha de la carga corresponde al día calendario de Guatemala.
+function diaCarga(fecha) {
+  const d = new Date(fecha);
+  if (!Number.isFinite(d.getTime())) return null;
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Guatemala", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(d);
+  const parte = (tipo) => partes.find(p => p.type === tipo).value;
+  return [parte("year"), parte("month"), parte("day")].join("-");
+}
+
 export async function guardarCarga({ nombreArchivo, ordenes, resumen }) {
-  const id = push(ref(db, "cargasIndex")).key;
+  const ahora = new Date();
+  const fecha = ahora.toISOString();
+  const dia = diaCarga(ahora);
+  const idDiario = dia;
+  const snap = await get(ref(db, "cargasIndex"));
+  const existentes = snap.val() || {};
+  // Reutiliza también las cargas anteriores que usaban identificadores aleatorios.
+  const anteriores = Object.entries(existentes)
+    .filter(([, carga]) => carga.dia === dia || diaCarga(carga.fecha) === dia)
+    .sort(([idA, a], [idB, b]) => String(b.fecha).localeCompare(String(a.fecha)) || idA.localeCompare(idB));
+  const id = existentes[idDiario] ? idDiario : anteriores[0]?.[0] || idDiario;
   const detalle = {};
   ordenes.forEach((o) => { detalle[o.numero] = o; });
 
   await update(ref(db), {
     [`cargasIndex/${id}`]: {
-      fecha: new Date().toISOString(),
+      fecha,
+      dia,
       nombreArchivo,
       totales: resumen.totales,
     },
@@ -51,4 +73,8 @@ export async function obtenerOrdenes(cargaId) {
   const snap = await get(ref(db, `ordenes/${cargaId}`));
   const obj = snap.val() || {};
   return Object.values(obj);
+}
+// Mantiene el detalle actualizado cuando el mismo informe diario se reemplaza.
+export function suscribirOrdenes(id, onDatos, onError) {
+  return onValue(ref(db, `ordenes/${id}`), (snap) => onDatos(Object.values(snap.val() || {})), onError);
 }

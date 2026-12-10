@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { Alert, Badge, Button, Card, Col, Form, Row, Spinner, Table } from "react-bootstrap";
-import { obtenerOrdenes, suscribirResumen } from "../services/cargasService";
+import { suscribirOrdenes, suscribirResumen } from "../services/cargasService";
 import { idDesdeUnidad } from "../services/brigadasService";
 import { diasGestion, esReconexion } from "../utils/reconexiones";
 import "./Reconexiones.css";
@@ -46,10 +46,10 @@ export default function Reconexiones() {
     const cancelar = suscribirResumen(cargaId, (valor) => {
       if (vigente) setResumen({ clave, valor });
     }, fallo);
-    obtenerOrdenes(cargaId).then((valor) => {
+    const cancelarOrdenes = suscribirOrdenes(cargaId, (valor) => {
       if (vigente) setDatos({ clave, valor });
-    }).catch(fallo);
-    return () => { vigente = false; cancelar(); };
+    }, fallo);
+    return () => { vigente = false; cancelar(); cancelarOrdenes(); };
   }, [cargaId, codigo, clave]);
 
   const lista = useMemo(() => {

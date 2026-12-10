@@ -46,8 +46,10 @@ export default function Region() {
   const [detalle, setDetalle] = useState(null);
   const [intentoDetalle, setIntentoDetalle] = useState(0);
   const claveCarga = JSON.stringify([codigo, cargaId]);
+  const versionCarga = cargas?.find(c => c.id === cargaId)?.fecha ?? null;
+  const claveDetalle = JSON.stringify([claveCarga, versionCarga]);
   const expandida = abierta?.clave === claveCarga ? abierta.id : null;
-  const detalleActual = detalle?.clave === claveCarga ? detalle : null;
+  const detalleActual = detalle?.clave === claveDetalle ? detalle : null;
 
   useEffect(() => {
     if (!expandida || !cargaId || detalleActual?.datos) return;
@@ -60,12 +62,12 @@ export default function Region() {
         if (!datos.has(id)) datos.set(id, []);
         datos.get(id).push(o);
       }
-      setDetalle({ clave: claveCarga, datos });
+      setDetalle({ clave: claveDetalle, datos });
     }).catch((err) => {
-      if (vigente) setDetalle({ clave: claveCarga, error: err.message });
+      if (vigente) setDetalle({ clave: claveDetalle, error: err.message });
     });
     return () => { vigente = false; };
-  }, [claveCarga, cargaId, expandida, intentoDetalle, detalleActual?.datos]);
+  }, [claveDetalle, cargaId, expandida, intentoDetalle, detalleActual?.datos]);
 
   const alternarDetalle = (id) => {
     setAbierta(expandida === id ? null : { clave: claveCarga, id });
