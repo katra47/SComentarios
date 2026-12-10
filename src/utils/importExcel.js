@@ -2,6 +2,24 @@ import * as XLSX from "xlsx";
 
 export const REGIONES = ["COR", "NORI", "PET"];
 
+export function generarUtNombre(ut, responsable) {
+  return [ut, responsable].map(v => String(v ?? "").trim()).filter(Boolean).join("-");
+}
+
+export function descargarExcelBrigadas(brigadas, region = "") {
+  const encabezados = ["Unidad operativa", "UT", "UT-Nombre", "Responsable", "Supervisor", "Región"];
+  const filas = brigadas.map(b => [
+    b.unidadOperativa ?? "", String(b.ut ?? ""), generarUtNombre(b.ut, b.responsable),
+    b.responsable ?? "", b.supervisor ?? "", b.region ?? "",
+  ]);
+  const hoja = XLSX.utils.aoa_to_sheet([encabezados, ...filas]);
+  hoja["!cols"] = [25, 12, 42, 36, 24, 12].map(wch => ({ wch }));
+  hoja["!autofilter"] = { ref: hoja["!ref"] };
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Brigadas");
+  XLSX.writeFile(libro, `Brigadas_${region || "Todas"}_${new Date().toLocaleDateString("sv-SE", { timeZone: "America/Guatemala" })}.xlsx`);
+}
+
 // Quita tildes, espacios y símbolos: "UT-Nombre" -> "utnombre"
 function norm(texto) {
   return String(texto)
@@ -61,6 +79,7 @@ export async function leerExcelBrigadas(archivo) {
       if (campo) b[campo] = String(valor).trim();
     });
     b.region = b.region.toUpperCase();
+    b.utNombre = generarUtNombre(b.ut, b.responsable);
 
     const n = i + 2; // fila en Excel (la 1 es el encabezado)
 

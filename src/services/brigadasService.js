@@ -1,5 +1,6 @@
 import { ref, onValue, get, set, update, remove } from "firebase/database";
 import { db } from "../firebase/config";
+import { generarUtNombre } from "../utils/importExcel";
 
 const RUTA = "brigadas";
 
@@ -13,7 +14,7 @@ export const idDesdeUnidad = (unidad) =>
 const aLista = (snap) => {
   const obj = snap.val() || {};
   return Object.entries(obj)
-    .map(([id, datos]) => ({ id, ...datos }))
+    .map(([id, datos]) => ({ id, ...datos, utNombre: generarUtNombre(datos.ut, datos.responsable) }))
     .sort((a, b) =>
       String(a.unidadOperativa || "").localeCompare(String(b.unidadOperativa || ""))
     );
@@ -31,7 +32,7 @@ export function suscribirBrigadas(onDatos, onError) {
 
 export async function guardarBrigada(brigada) {
   const id = idDesdeUnidad(brigada.unidadOperativa);
-  const datos = { ...brigada, unidadOperativa: brigada.unidadOperativa.trim() };
+  const datos = { ...brigada, unidadOperativa: brigada.unidadOperativa.trim(), utNombre: generarUtNombre(brigada.ut, brigada.responsable) };
   delete datos.id;
   await update(ref(db, `${RUTA}/${id}`), datos);
   return id;
@@ -45,7 +46,7 @@ export async function eliminarBrigada(id) {
 export async function importarBrigadas(lista) {
   const cambios = {};
   lista.forEach((b) => {
-    cambios[idDesdeUnidad(b.unidadOperativa)] = b;
+    cambios[idDesdeUnidad(b.unidadOperativa)] = { ...b, utNombre: generarUtNombre(b.ut, b.responsable) };
   });
   await update(ref(db, RUTA), cambios);
   return lista.length;

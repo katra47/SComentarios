@@ -5,7 +5,7 @@ import {
 import {
   suscribirBrigadas, guardarBrigada, eliminarBrigada, importarBrigadas,
 } from "../services/brigadasService";
-import { leerExcelBrigadas, REGIONES } from "../utils/importExcel";
+import { leerExcelBrigadas, REGIONES, generarUtNombre, descargarExcelBrigadas } from "../utils/importExcel";
 
 const VACIA = {
   unidadOperativa: "", ut: "", responsable: "",
@@ -53,7 +53,18 @@ export default function Brigadas() {
 
   const abrirNueva = () => { setForm({ ...VACIA }); setEditando(false); };
   const abrirEditar = (b) => { setForm({ ...VACIA, ...b }); setEditando(true); };
-  const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const cambiar = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const descargar = () => {
+    try {
+      descargarExcelBrigadas(visibles, filtroRegion);
+    } catch (err) {
+      setMensaje({ tipo: "danger", texto: `No se pudo descargar: ${err.message}` });
+    }
+  };
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -126,6 +137,9 @@ export default function Brigadas() {
             onClick={() => inputExcel.current.click()}
           >
             {importando ? "Importando..." : "Importar Excel"}
+          </Button>
+          <Button variant="outline-success" disabled={cargando || importando || !visibles.length} onClick={descargar} title="Descargar las brigadas del filtro actual">
+            Descargar Excel
           </Button>
           <Button variant="primary" onClick={abrirNueva}>Nueva brigada</Button>
         </div>
@@ -234,7 +248,8 @@ export default function Brigadas() {
                 <Col md={8}>
                   <Form.Group className="mb-3">
                     <Form.Label>UT-Nombre</Form.Label>
-                    <Form.Control name="utNombre" value={form.utNombre} onChange={cambiar} />
+                    <Form.Control value={generarUtNombre(form.ut, form.responsable)} readOnly className="bg-light" />
+                    <Form.Text muted>Se genera automáticamente.</Form.Text>
                   </Form.Group>
                 </Col>
               </Row>
