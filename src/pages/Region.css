@@ -7,3 +7,37 @@
   .region-brigadas-tabla > tbody > .region-detalle-fila > td { display: block; width: 100%; }
   .region-brigadas-tabla > tbody > tr > td[data-label] > .badge { justify-self: start; }
 }
+
+/* Las columnas mantienen su ancho en todos los grupos de supervisores. */
+@media print, screen and (min-width: 768px) {
+  .region-brigadas-tabla { table-layout: fixed; width: 100%; }
+  .region-brigadas-tabla .region-col-unidad { width: 15%; }
+  .region-brigadas-tabla .region-col-responsable { width: 15%; }
+  .region-brigadas-tabla .region-col-total { width: 5%; }
+  .region-brigadas-tabla .region-col-anuladas { width: 7%; }
+  .region-brigadas-tabla .region-col-pendientes { width: 8%; }
+  .region-brigadas-tabla .region-col-resueltas { width: 7%; }
+  .region-brigadas-tabla .region-col-cumplimiento { width: 7%; }
+  .region-brigadas-tabla .region-col-comentario { width: 36%; }
+  .region-brigadas-tabla > thead > tr > th,
+  .region-brigadas-tabla > tbody > tr > td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .region-brigadas-tabla > tbody > tr > td > button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .region-brigadas-tabla > tbody > tr > td[data-label="Comentario"] .small {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .region-brigadas-tabla > tbody > .region-detalle-fila > td { overflow: hidden; }
+}
+@media screen and (min-width: 768px) {
+  .region-brigadas-tabla { min-width: 1050px; }
+}
+@media screen and (max-width: 767.98px) {
+  .region-brigadas-tabla > colgroup { display: none; }
+}

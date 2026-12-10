@@ -288,6 +288,16 @@ export default function Region() {
               </Card.Header>
 
               <Table hover striped responsive className="mb-0 align-middle small region-brigadas-tabla">
+                <colgroup>
+                  <col className="region-col-unidad" />
+                  <col className="region-col-responsable" />
+                  <col className="region-col-total" />
+                  <col className="region-col-anuladas" />
+                  <col className="region-col-pendientes" />
+                  <col className="region-col-resueltas" />
+                  <col className="region-col-cumplimiento" />
+                  <col className="region-col-comentario" />
+                </colgroup>
                 <thead className="table-light">
                   <tr>
                     <th>Unidad operativa</th>
@@ -297,7 +307,7 @@ export default function Region() {
                     <th className="text-center">Pendientes</th>
                     <th className="text-center">Resueltas</th>
                     <th className="text-center">Cumpl.</th>
-                    <th style={{ minWidth: 220 }}>Comentario</th>
+                    <th>Comentario</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,7 +324,6 @@ export default function Region() {
                           <button type="button" className="btn btn-link text-reset text-start text-decoration-none p-0 fw-semibold" aria-expanded={expandida === b.id} onClick={(e) => { e.stopPropagation(); alternarDetalle(b.id); }}>
                             {expandida === b.id ? "▾" : "▸"} {b.unidadOperativa}
                           </button>
-                          <small className="text-muted">{b.utNombre}</small>
                         </td>
                         <td data-label="Responsable">{b.responsable}</td>
                         <td data-label="Total" className="text-center">{b.total}</td>
