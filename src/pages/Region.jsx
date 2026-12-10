@@ -329,7 +329,7 @@ export default function Region() {
                         <td data-label="Total" className="text-center">{b.total}</td>
                         <td data-label="Anuladas" className="text-center">{b.anuladas}</td>
                         <td data-label="Pendientes" className="text-center">{b.pendientes}</td>
-                        <td data-label="Resueltas" className="text-center">{b.resueltas}</td>
+                        <td data-label="Resueltas" className={`text-center fw-bold text-${b.resueltas >= 8 ? "success" : b.resueltas >= 4 ? "warning-emphasis" : "danger"}`}>{b.resueltas}</td>
                         <td data-label="Cumplimiento" className="text-center">
                           <Badge bg={colorCumplimiento(b.cumplimiento)}>
                             {b.cumplimiento}%
